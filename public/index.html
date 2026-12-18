@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Tetra Stack Arena</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🟪</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <!-- MENU -->
+  <section id="menu" class="screen">
+    <div class="menu-wrap">
+      <div class="hero">
+        <h1 class="logo">TETRA<span>STACK</span></h1>
+        <p class="tag">Falling-block puzzle game: SRS rotation, T-spins, back-to-back and combos. Every leaderboard score is replayed and checked by the server.</p>
+        <div class="field"><label>Player name</label><input id="name" maxlength="20" placeholder="Your name" /></div>
+        <div class="modes" id="modes"></div>
+        <div class="menu-row"><button class="btn ghost" id="btn-settings">⚙ Controls &amp; handling</button><button class="btn ghost" id="btn-howto">? How to play</button></div>
+        <div class="global" id="global"></div>
+      </div>
+      <div class="side">
+        <div class="board-tabs" id="lb-tabs"></div>
+        <div class="lb" id="lb"></div>
+        <p class="muted small">▶ watches a verified replay. The menu background is the built-in AI playing live.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen hidden">
+    <div class="hud-top"><button class="btn sm ghost" id="g-menu">← Menu</button><b id="g-mode"></b><span id="g-replay" class="pill hidden">REPLAY</span><div class="sp"></div>
+      <div id="rp-ctl" class="hidden"><button class="btn sm" data-spd="1">1×</button><button class="btn sm" data-spd="2">2×</button><button class="btn sm" data-spd="4">4×</button><button class="btn sm" data-spd="0">⏸</button></div>
+      <button class="btn sm ghost" id="g-mute" title="Sound">🔊</button><button class="btn sm ghost" id="g-pause">⏸ Pause</button></div>
+    <canvas id="cv"></canvas>
+    <div class="touch" id="touch">
+      <button data-t="hold">HOLD</button><button data-t="ccw">⟲</button><button data-t="cw">⟳</button>
+      <button data-t="left">◀</button><button data-t="soft">▼</button><button data-t="right">▶</button><button data-t="hard" class="hd">⤓ DROP</button>
+    </div>
+  </section>
+
+  <!-- MODALS -->
+  <div class="modal hidden" id="m-over"><div class="card">
+    <h2 id="o-title">GAME OVER</h2><div class="big" id="o-main"></div>
+    <div class="ostats" id="o-stats"></div>
+    <p id="o-status" class="muted"></p>
+    <div class="row"><button class="btn" id="o-menu">Menu</button><button class="btn primary" id="o-again">Play again (R)</button></div>
+  </div></div>
+  <div class="modal hidden" id="m-pause"><div class="card"><h2>PAUSED</h2><div class="row"><button class="btn" id="p-menu">Quit</button><button class="btn primary" id="p-resume">Resume (Esc)</button></div></div></div>
+  <div class="modal hidden" id="m-settings"><div class="card wide">
+    <h2>Controls &amp; handling</h2>
+    <div class="keys">
+      <div><kbd>←</kbd><kbd>→</kbd> Move</div><div><kbd>↓</kbd> Soft drop</div><div><kbd>Space</kbd> Hard drop</div>
+      <div><kbd>↑</kbd><kbd>X</kbd> Rotate right</div><div><kbd>Z</kbd><kbd>Ctrl</kbd> Rotate left</div><div><kbd>C</kbd><kbd>Shift</kbd> Hold</div>
+      <div><kbd>Esc</kbd><kbd>P</kbd> Pause</div><div><kbd>R</kbd> Restart</div><div><kbd>M</kbd> Mute</div>
+    </div>
+    <label>DAS (delay before auto-repeat) <b id="v-das"></b><input type="range" id="s-das" min="4" max="20" /></label>
+    <label>ARR (auto-repeat rate) <b id="v-arr"></b><input type="range" id="s-arr" min="0" max="6" /></label>
+    <label>Soft drop speed <b id="v-sdf"></b><input type="range" id="s-sdf" min="0" max="6" /></label>
+    <label class="check"><input type="checkbox" id="s-ghost" /> Show ghost piece</label>
+    <label class="check"><input type="checkbox" id="s-shake" /> Screen shake</label>
+    <label>Volume<input type="range" id="s-vol" min="0" max="100" /></label>
+    <div class="row"><button class="btn primary" data-close>Done</button></div>
+  </div></div>
+  <div class="modal hidden" id="m-howto"><div class="card wide">
+    <h2>How to play</h2>
+    <p>Fill complete rows to clear them. Pieces come from a <b>7-bag</b>, so all 7 shapes appear in every 7 pieces. Rotation follows the <b>SRS</b> wall-kick tables, and a piece locks 0.5 s after it lands; moving it resets that timer up to 15 times.</p>
+    <table class="pts"><tr><th>Clear</th><th>Points × level</th></tr><tr><td>Single / Double / Triple / Tetris</td><td>100 / 300 / 500 / 800</td></tr><tr><td>T-Spin 0 / 1 / 2 / 3</td><td>400 / 800 / 1200 / 1600</td></tr><tr><td>T-Spin Mini 0 / 1</td><td>100 / 200</td></tr><tr><td>Back-to-back Tetris or T-spin</td><td>×1.5</td></tr><tr><td>Combo</td><td>50 × combo</td></tr><tr><td>Perfect clear</td><td>+800 to +2000</td></tr><tr><td>Soft / hard drop</td><td>1 / 2 per row</td></tr></table>
+    <p class="muted small">Anti-cheat: the server chooses each game's seed. When you finish, your key presses are sent and the server replays them frame by frame with the same engine. A score only counts if it matches.</p>
+    <div class="row"><button class="btn primary" data-close>Got it</button></div>
+  </div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="/engine.js"></script>
+  <script src="/ai.js"></script>
+  <script src="/audio.js"></script>
+  <script src="/render.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
